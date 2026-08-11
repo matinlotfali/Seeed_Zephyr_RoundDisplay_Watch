@@ -1,0 +1,50 @@
+/*
+ * Copyright (c) 2021 Nordic Semiconductor ASA
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* This devicetree overlay file will be automatically picked by the Zephyr
+ * build system when building the sample for the nucleo_h563zi board. It shows
+ * how the example-application can be built on sample boards already provided
+ * by Zephyr.
+ */
+
+/ {
+	aliases {
+		rtc = &rtc;
+	};
+
+	mw_template0: template00 {
+		compatible = "misty,template-instance";
+		#mw_template-cells = <0>;
+		label = "Value Zero";
+		value = <10>;
+	};
+
+	mw_template1: template01 {
+		compatible = "misty,template-instance";
+		#mw_template-cells = <0>;
+		label = "Value One";
+		value = <20>;
+	};
+
+	mw_template2: template02 {
+		compatible = "misty,template-instance";
+		#mw_template-cells = <0>;
+		label = "Value Two";
+		value = <30>;
+	};
+
+	mw_template3: template03 {
+		compatible = "misty,template-instance";
+		#mw_template-cells = <0>;
+		label = "Value Three";
+		value = <40>;
+	};
+
+	mw_templates: template-group {
+		compatible = "misty,template-group";
+		mw_templates = <&mw_template0 &mw_template1 &mw_template2 &mw_template3>;
+	};
+
+};
