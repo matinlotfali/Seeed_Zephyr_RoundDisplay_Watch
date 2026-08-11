@@ -1,0 +1,78 @@
+<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+
+
+  <!-- Board Overlay File -->
+  <rect x="50" y="60" width="700" height="100" fill="#e3f2fd" stroke="#1976d2" stroke-width="2" rx="5"/>
+  <text x="400" y="85" text-anchor="middle" font-family="Arial" font-size="16" font-weight="bold">boards/nucleo_h563zi.overlay</text>
+  <text x="400" y="110" text-anchor="middle" font-family="monospace" font-size="12" fill="#333">/ {</text>
+  <text x="400" y="130" text-anchor="middle" font-family="monospace" font-size="12" fill="#333">    /* Module instances defined here */</text>
+  <text x="400" y="150" text-anchor="middle" font-family="monospace" font-size="12" fill="#333">};</text>
+
+  <!-- Module DTS Bindings -->
+  <rect x="250" y="200" width="300" height="80" fill="#fff3e0" stroke="#f57c00" stroke-width="3" rx="5"/>
+  <text x="400" y="225" text-anchor="middle" font-family="Arial" font-size="16" font-weight="bold">Module DTS Bindings</text>
+  <text x="400" y="250" text-anchor="middle" font-family="Arial" font-size="12" fill="#666">dts/bindings/*.yaml</text>
+  <text x="400" y="265" text-anchor="middle" font-family="Arial" font-size="10" fill="#888">Defines properties and constraints</text>
+
+  <!-- Module Instances -->
+  <g id="modules">
+    <!-- BLE Module Instance -->
+    <rect x="80" y="320" width="140" height="120" fill="#e8f5e9" stroke="#4caf50" stroke-width="2" rx="5"/>
+    <text x="150" y="345" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">BLE Instance</text>
+    <text x="150" y="365" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">ble0: ble {</text>
+    <text x="150" y="380" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">  tx-power = &lt;8&gt;;</text>
+    <text x="150" y="395" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">  adv-interval = &lt;100&gt;;</text>
+    <text x="150" y="410" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">  status = "okay";</text>
+    <text x="150" y="425" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">};</text>
+
+    <!-- Sensor Module Instance -->
+    <rect x="260" y="320" width="140" height="120" fill="#e8f5e9" stroke="#4caf50" stroke-width="2" rx="5"/>
+    <text x="330" y="345" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">Sensor Instance</text>
+    <text x="330" y="365" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">sensor0: sensor {</text>
+    <text x="330" y="380" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">  sample-rate = &lt;50&gt;;</text>
+    <text x="330" y="395" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">  gpio = &lt;&amp;gpio0 12&gt;;</text>
+    <text x="330" y="410" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">  status = "okay";</text>
+    <text x="330" y="425" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">};</text>
+
+    <!-- Power Module Instance -->
+    <rect x="440" y="320" width="140" height="120" fill="#e8f5e9" stroke="#4caf50" stroke-width="2" rx="5"/>
+    <text x="510" y="345" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">Power Instance</text>
+    <text x="510" y="365" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">power0: power {</text>
+    <text x="510" y="380" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">  idle-timeout = &lt;30&gt;;</text>
+    <text x="510" y="395" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">  wake-sources = &lt;3&gt;;</text>
+    <text x="510" y="410" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">  status = "okay";</text>
+    <text x="510" y="425" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">};</text>
+
+    <!-- Storage Module Instance -->
+    <rect x="620" y="320" width="140" height="120" fill="#e8f5e9" stroke="#4caf50" stroke-width="2" rx="5"/>
+    <text x="690" y="345" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">Storage Instance</text>
+    <text x="690" y="365" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">storage0: storage {</text>
+    <text x="690" y="380" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">  partition = &lt;&amp;slot0&gt;;</text>
+    <text x="690" y="395" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">  cache-size = &lt;512&gt;;</text>
+    <text x="690" y="410" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">  status = "disabled";</text>
+    <text x="690" y="425" text-anchor="middle" font-family="monospace" font-size="10" fill="#555">};</text>
+  </g>
+
+  <!-- Arrows -->
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#666"/>
+    </marker>
+    <marker id="arrowhead-start" markerWidth="10" markerHeight="7" refX="1" refY="3.5" orient="auto">
+      <polygon points="10 0, 0 3.5, 10 7" fill="#666"/>
+    </marker>
+  </defs>
+
+  <!-- Overlay to Bindings -->
+  <line x1="400" y1="160" x2="400" y2="200" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+  <!-- Bindings to Module Instances -->
+  <line x1="300" y1="280" x2="150" y2="320" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <line x1="380" y1="280" x2="330" y2="320" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <line x1="420" y1="280" x2="510" y2="320" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <line x1="500" y1="280" x2="690" y2="320" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+  <!-- Labels -->
+  <text x="410" y="185" text-anchor="middle" font-family="Arial" font-size="10" fill="#666">validates against</text>
+  <text x="400" y="470" text-anchor="middle" font-family="Arial" font-size="12" fill="#666" font-style="italic">Each module instance configured independently via DTS properties</text>
+</svg>

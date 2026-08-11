@@ -1,0 +1,106 @@
+/*
+ * Copyright (c) 2021 Nordic Semiconductor ASA
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* This devicetree overlay file will be automatically picked by the Zephyr
+ * build system when building the sample for the nucleo_h563zi board. It shows
+ * how the example-application can be built on sample boards already provided
+ * by Zephyr.
+ */
+
+/ {
+	aliases {
+		rtc = &rtc;
+	};
+
+	//**** Button Module Example Usage ********************************************************************************/
+
+	pwr_btn: button00 {
+		compatible = "misty,button-instance";
+		#mw_button-cells = <0>;
+		gpios = <&gpioc 0xd 0x0>;
+		label = "power";
+		debounce-ms = <50>;
+		event-short-press-ms = <10>;
+		event-medium-press-ms = <1000>;
+		event-long-press-ms = <2000>;
+	};
+
+	mw_buttons: button-group {
+        compatible = "misty,button-group";
+        mw_buttons = <&pwr_btn>;
+    };
+
+	//**** LED Module Example Usage ***********************************************************************************/
+
+	status_led: led01 {
+		compatible = "misty,led-instance";
+		#mw_led-cells = <0>;
+		gpios = <&gpiob 0  0x00>;
+		label = "status led";
+		mode = "on";
+		duty-high-ms = <200>;
+		duty-low-ms = <800>;
+	};
+
+	wifi_led: led02 {
+		compatible = "misty,led-instance";
+		#mw_led-cells = <0>;
+		gpios = <&gpiof 4 0x00>;
+		label = "wifi led";
+		mode = "flash";
+		duty-high-ms = <200>;
+		duty-low-ms = <800>;
+	};
+
+	ble_led: led03 {
+		compatible = "misty,led-instance";
+		#mw_led-cells = <0>;
+		gpios = <&gpiog 4 0x00>;
+		label = "ble led";
+		mode = "pulse";
+		duty-high-ms = <1000>;
+		duty-low-ms = <1000>;
+	};
+
+	mw_leds: led-group {
+		compatible = "misty,led-group";
+		mw_leds = <&status_led &wifi_led &ble_led>;
+	};
+
+	//**** Template Module Example Usage ******************************************************************************/
+
+	mw_template0: template00 {
+		compatible = "misty,template-instance";
+		#mw_template-cells = <0>;
+		label = "Value Zero";
+		value = <10>;
+	};
+
+	mw_template1: template01 {
+		compatible = "misty,template-instance";
+		#mw_template-cells = <0>;
+		label = "Value One";
+		value = <20>;
+	};
+
+	mw_template2: template02 {
+		compatible = "misty,template-instance";
+		#mw_template-cells = <0>;
+		label = "Value Two";
+		value = <30>;
+	};
+
+	mw_template3: template03 {
+		compatible = "misty,template-instance";
+		#mw_template-cells = <0>;
+		label = "Value Three";
+		value = <40>;
+	};
+
+	mw_templates: template-group {
+		compatible = "misty,template-group";
+		mw_templates = <&mw_template0 &mw_template1 &mw_template2 &mw_template3>;
+	};
+};

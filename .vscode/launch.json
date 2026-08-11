@@ -1,0 +1,43 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug STM32H5 (pyOCD)",
+            "request": "launch",
+            "type": "cortex-debug",
+            "cwd": "${workspaceFolder}/proj_name_1234",
+            "executable": "arch/build/zephyr/zephyr.elf",
+            "svdPath": "${env:SVD_DIR}/stm32h5/STM32H563.svd",
+            "device": "stm32h563xx",
+            "servertype": "pyocd",
+            //"rtos": "Zephyr",
+            "preLaunchCommands": [
+                "monitor reset"
+            ],
+            // "preLaunchTask": "West Debug Build",
+            "gdbPath": "arm-zephyr-eabi-gdb",
+            "runToEntryPoint": "main",
+        },
+        {
+            "name": "Zephyr Native POSIX Debug",
+            "type": "cppdbg",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/proj_name_1234",
+            "program": "${workspaceFolder}/proj_name_1234/arch/build/zephyr/zephyr.exe",
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "text": "-enable-pretty-printing",
+                    "description": "Enable pretty printing",
+                    "ignoreFailures": true
+                }
+            ],
+            "miDebuggerPath": "/usr/bin/gdb", // Update this path if GDB is located elsewhere
+            "stopAtEntry": false,
+            "externalConsole": false,
+            "logging": {
+                "engineLogging": true
+            }
+        }
+    ]
+}
