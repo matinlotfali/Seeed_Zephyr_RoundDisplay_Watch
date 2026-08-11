@@ -1,0 +1,164 @@
+/*
+ * Copyright (c) 2021 Nordic Semiconductor ASA
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* This devicetree overlay file will be automatically picked by the Zephyr
+ * build system when building the sample for the nrf52840 dongle. It shows
+ * how the example-application can be built on sample boards already provided
+ * by Zephyr.
+ */
+
+/ {
+    aliases {
+        rtc = &rtc0;
+    };
+
+    chosen {
+        zephyr,console = &cdc_acm_uart0;
+        zephyr,shell-uart = &cdc_acm_uart0;
+    };
+
+	//**** Button Module Example Usage ***********************************************************/
+
+	pwr_btn: button00 {
+		compatible = "misty,button-instance";
+		#mw_button-cells = <0>;
+		gpios = < &gpio0 0x17 0x11 >;
+		label = "power";
+		debounce-ms = <50>;
+		event-short-press-ms = <10>;
+		event-medium-press-ms = <1000>;
+		event-long-press-ms = <2000>;
+	};
+
+	menu_btn: button01 {
+		compatible = "misty,button-instance";
+		#mw_button-cells = <0>;
+		gpios = < &gpio0 0x18 0x11 >;
+		label = "menu";
+		debounce-ms = <50>;
+		event-short-press-ms = <10>;
+		event-medium-press-ms = <1000>;
+		event-long-press-ms = <2000>;
+	};
+
+	ble_btn: button02 {
+		compatible = "misty,button-instance";
+		#mw_button-cells = <0>;
+		gpios = < &gpio0 0x8 0x11 >;
+		label = "ble";
+		debounce-ms = <50>;
+		event-short-press-ms = <10>;
+		event-medium-press-ms = <1000>;
+		event-long-press-ms = <2000>;
+	};
+
+	wifi_btn: button03 {
+		compatible = "misty,button-instance";
+		#mw_button-cells = <0>;
+		gpios = < &gpio0 0x9 0x11 >;
+		label = "wifi";
+		debounce-ms = <50>;
+		event-short-press-ms = <10>;
+		event-medium-press-ms = <1000>;
+		event-long-press-ms = <2000>;
+	};
+
+	mw_buttons: button-group {
+        compatible = "misty,button-group";
+        mw_buttons = <&pwr_btn &menu_btn &ble_btn &wifi_btn>;
+    };
+
+	//**** LED Module Example Usage ***********************************************************/
+
+	status_led: led01 {
+		compatible = "misty,led-instance";
+		#mw_led-cells = <0>;
+		gpios = <&gpio0 0x1c  0x01>;
+		label = "status led";
+		mode = "on";
+		duty-high-ms = <200>;
+		duty-low-ms = <800>;
+	};
+
+	power_led: led02 {
+		compatible = "misty,led-instance";
+		#mw_led-cells = <0>;
+		gpios = <&gpio0 0x1d 0x01>;
+		label = "power led";
+		mode = "off";
+		duty-high-ms = <200>;
+		duty-low-ms = <800>;
+	};
+
+	wifi_led: led03 {
+		compatible = "misty,led-instance";
+		#mw_led-cells = <0>;
+		gpios = <&gpio0 0x1e 0x01>;
+		label = "wifi led";
+		mode = "flash";
+		duty-high-ms = <200>;
+		duty-low-ms = <800>;
+	};
+
+	ble_led: led04 {
+		compatible = "misty,led-instance";
+		#mw_led-cells = <0>;
+		gpios = <&gpio0 0x1f 0x01>;
+		label = "ble led";
+		mode = "pulse";
+		duty-high-ms = <1000>;
+		duty-low-ms = <1000>;
+	};
+
+	mw_leds: led-group {
+		compatible = "misty,led-group";
+		mw_leds = <&status_led &power_led &wifi_led &ble_led>;
+	};
+
+	//**** Template Module Example Usage ******************************************************************************/
+
+	mw_template0: template00 {
+		compatible = "misty,template-instance";
+		#mw_template-cells = <0>;
+		label = "Value Zero";
+		value = <10>;
+	};
+
+	mw_template1: template01 {
+		compatible = "misty,template-instance";
+		#mw_template-cells = <0>;
+		label = "Value One";
+		value = <20>;
+	};
+
+	mw_template2: template02 {
+		compatible = "misty,template-instance";
+		#mw_template-cells = <0>;
+		label = "Value Two";
+		value = <30>;
+	};
+
+	mw_template3: template03 {
+		compatible = "misty,template-instance";
+		#mw_template-cells = <0>;
+		label = "Value Three";
+		value = <40>;
+	};
+
+	mw_templates: template-group {
+		compatible = "misty,template-group";
+		mw_templates = <&mw_template0 &mw_template1 &mw_template2 &mw_template3>;
+	};
+};
+
+&rtc0 {
+    status = "okay";
+};
+
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};

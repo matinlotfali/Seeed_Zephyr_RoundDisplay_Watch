@@ -1,0 +1,17 @@
+name: Enforce Allowed Merge Branches
+
+on:
+  pull_request:
+    branches:
+      - main  # Only applies to PRs targeting the 'main' branch
+
+jobs:
+  validate-merge-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Allowed Branches
+        if: ${{ github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.ref != 'develop' }}
+        uses: actions/github-script@v6
+        with:
+          script: | 
+              core.setFailed('Changes to main should merge from develop')

@@ -1,0 +1,35 @@
+{
+    "configurations": [
+        {
+            "name": "Zephyr",
+            "compilerPath": "${env:ZEPHYR_SDK}/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc",
+            "compileCommands": [
+                "${workspaceFolder}/proj_name_1234/arch/build/compile_commands.json"
+            ],
+            "cStandard": "c11",
+            "cppStandard": "c++17",
+            "includePath": [
+                "${default}",
+                "${workspaceFolder}/proj_name_1234/arch/build/zephyr/include/generated",
+                "${workspaceFolder}/proj_name_1234/arch/build/zephyr/include/generated/zephyr",
+                "${workspaceFolder}/external/zephyr/include"
+            ]
+        },
+        {
+            "name": "Zephyr-native",
+            "compilerPath": "/usr/bin/gcc",
+            "compileCommands": [
+                "${workspaceFolder}/proj_name_1234/arch/build/compile_commands.json"
+            ],
+            "cStandard": "c11",
+            "cppStandard": "c++17",
+            "includePath": [
+                "${default}",
+                "${workspaceFolder}/proj_name_1234/arch/build/zephyr/include/generated",
+                "${workspaceFolder}/proj_name_1234/arch/build/zephyr/include/generated/zephyr",
+                "${workspaceFolder}/external/zephyr/include"
+            ]
+        }
+    ],
+    "version": 4
+}

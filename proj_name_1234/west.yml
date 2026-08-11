@@ -1,0 +1,37 @@
+manifest:
+  self:
+    west-commands: scripts/west-commands.yml
+
+  remotes:
+    - name: nrf
+      url-base: https://github.com/nrfconnect
+    - name: MistyWest
+      url-base: git@github.com:MistyWest
+
+  projects:
+    - name: sdk-nrf
+      remote: nrf
+      path: nrf
+      revision: v3.2.4
+      import:
+        path-prefix: external
+
+  # Import Module Template Repo
+    - name: zephyr_module_template
+      remote: MistyWest
+      revision: v1.0.3
+      path: proj_name_1234/app/src/modules/template
+      revision: v1.0.4
+      path: proj_name_1234/arch/src/template
+
+  # Import Module Button Repo
+    - name: zephyr_module_button
+      remote: MistyWest
+      revision: v1.0.4
+      path: proj_name_1234/arch/src/button
+
+  # Import Module LED Repo
+    - name: zephyr_module_led
+      remote: MistyWest
+      revision: v1.0.3
+      path: proj_name_1234/arch/src/led

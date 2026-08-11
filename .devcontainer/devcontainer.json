@@ -1,0 +1,65 @@
+// For format details, see https://aka.ms/vscode-remote/devcontainer.json
+{
+    "name": "vscode-zephyr",
+    "image": "ghcr.io/mistywest/zephyr-dev:amd64",
+    "remoteUser": "user",
+    "runArgs": [
+        "-v",
+        "/dev:/dev",
+        "--privileged"
+    ],
+    // https://code.visualstudio.com/remote/advancedcontainers/change-default-source-mount
+    "workspaceMount": "source=${localWorkspaceFolder},target=/home/user/workspace,type=bind,consistency=cached",
+    "workspaceFolder": "/home/user/workspace",
+    "forwardPorts": [],
+    "postCreateCommand": "./scripts/west_setup.sh",
+    "mounts": [
+        "source=${localEnv:HOME}/.ssh,target=/home/user/.ssh,type=bind"
+    ],
+    // Configure tool-specific properties.
+    // https://code.visualstudio.com/docs/remote/devcontainerjson-reference#_vs-code-specific-properties
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "editor.formatOnSave": true,
+                "editor.rulers": [
+                    120
+                ],
+                "terminal.integrated.scrollback": 100000,
+                "explorer.compactFolders": false,
+                "files.trimTrailingWhitespace": true,
+                "terminal.integrated.defaultProfile.linux": "bash",
+                "extensions.ignoreRecommendations": true,
+                "files.exclude": {
+                    "**/.git": true,
+                    "**/.svn": true,
+                    "**/.hg": true,
+                    "**/CVS": true,
+                    "**/.DS_Store": true,
+                    "**/Thumbs.db": true,
+                    "**/.west": true
+                }
+            },
+            "extensions": [
+                "mcu-debug.debug-tracker-vscode",
+                "ms-vscode.embedded-tools",
+                "ms-vscode.cpptools",
+                "marus25.cortex-debug",
+                "stkb.rewrap",
+                "wayou.vscode-todo-highlight",
+                "augustocdias.tasks-shell-input",
+                "cnshenj.vscode-task-manager",
+                "nordic-semiconductor.nrf-connect",
+                "nordic-semiconductor.nrf-connect-extension-pack",
+                "awsxxf.serialterminal",
+                "cschlosser.doxdocgen",
+                "streetsidesoftware.code-spell-checker",
+                "mhutchie.git-graph",
+                "eamodio.gitlens",
+                "Gruntfuggly.todo-tree",
+                "mechatroner.rainbow-csv",
+                "ms-vscode.vscode-serial-monitor"
+            ]
+        }
+    }
+}
