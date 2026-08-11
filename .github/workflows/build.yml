@@ -1,0 +1,111 @@
+name: Build and Test Zephyr Application
+
+on:
+  push:
+    branches:
+      - stm/devkit/nucleo_h563zi
+  pull_request:
+    branches:
+      - stm/devkit/nucleo_h563zi
+
+env:
+  proj_folder_name: proj_name_1234
+
+jobs:
+  test:
+    name: Run Twister Tests with Coverage
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/mistywest/zephyr_project_template/zephyr-ci:amd64
+      options: --user root
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Start SSH agent and add private key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: |
+            ${{ secrets.ZEPHYR_MODULE_BUTTON_SSH_KEY }}
+            ${{ secrets.ZEPHYR_MODULE_TEMPLATE_SSH_KEY }}
+            ${{ secrets.ZEPHYR_MODULE_LED_SSH_KEY }}
+            ${{ secrets.ZEPHYR_PROJECT_CLAUDE_SSH_KEY }}
+
+      - name: Add GitHub to known hosts
+        run: |
+          mkdir -p /root/.ssh
+          chmod 700 /root/.ssh
+          ssh-keyscan github.com >> /root/.ssh/known_hosts
+          chmod 600 /root/.ssh/known_hosts
+        shell: bash
+
+      - name: Initialize West
+        run: |
+          ./scripts/west_setup.sh
+
+      - name: Run Twister Tests with Coverage
+        env:
+          test_dir: $GITHUB_WORKSPACE/${{ env.proj_folder_name }}/arch/src
+        run: |
+          west twister --coverage --enable-asan --enable-ubsan -p native_sim --outdir twister_output -T ${{ env.test_dir }}
+
+      - name: Upload Test Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: twister_test_coverage
+          path: twister_output/coverage/
+
+  build:
+    name: Build Zephyr Application
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/mistywest/zephyr_project_template/zephyr-ci:amd64
+      options: --user root
+    needs: test
+
+    strategy:
+      matrix:
+        board: [nucleo_h563zi]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Start SSH agent and add private key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: |
+            ${{ secrets.ZEPHYR_MODULE_BUTTON_SSH_KEY }}
+            ${{ secrets.ZEPHYR_MODULE_TEMPLATE_SSH_KEY }}
+            ${{ secrets.ZEPHYR_MODULE_LED_SSH_KEY }}
+            ${{ secrets.ZEPHYR_PROJECT_CLAUDE_SSH_KEY }}
+
+      - name: Add GitHub to known hosts
+        run: |
+          mkdir -p /root/.ssh
+          chmod 700 /root/.ssh
+          ssh-keyscan github.com >> /root/.ssh/known_hosts
+          chmod 600 /root/.ssh/known_hosts
+        shell: bash
+
+      - name: Initialize West
+        run: |
+          ./scripts/west_setup.sh
+
+      - name: Set Safe Board Name
+        id: set_board_name
+        run: echo "safe_board=$(echo '${{ matrix.board }}' | tr '/' '_')" >> $GITHUB_ENV
+
+      - name: Build Application for ${{ matrix.board }}
+        env:
+          app_src_dir: $GITHUB_WORKSPACE/${{ env.proj_folder_name }}/arch
+          conf_file: proj_debug.conf
+        run: |
+          west build -b ${{ matrix.board }} --pristine always -d build_${{ env.safe_board }} -s ${{ env.app_src_dir }} -- -DCONF_FILE=${{ env.conf_file }} -DBOARD_ROOT=${{ env.app_src_dir }}
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware_${{ env.safe_board }}
+          path: build_${{ env.safe_board }}/zephyr/*.bin

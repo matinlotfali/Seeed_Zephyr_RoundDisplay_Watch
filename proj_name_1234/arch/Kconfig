@@ -1,0 +1,37 @@
+# This file is the application Kconfig entry point. All application Kconfig
+# options can be defined here or included via other application Kconfig files.
+# You can browse these options using the west targets menuconfig (terminal) or
+# guiconfig (GUI).
+
+menu "Zephyr"
+source "Kconfig.zephyr"
+endmenu
+
+module = APP
+module-str = APP
+source "subsys/logging/Kconfig.template.log_config"
+
+
+config APP_BUTTON_DRIVER
+	bool "Use Button Driver"
+	default n
+
+if APP_BUTTON_DRIVER
+rsource "src/button/Kconfig"
+endif
+
+config APP_LED_DRIVER
+	bool "Use LED Driver"
+	default n
+
+if APP_LED_DRIVER
+rsource "src/led/Kconfig"
+endif
+
+config APP_TEMPLATE_DRIVER
+	bool "Test Template Driver"
+	default n
+
+if APP_TEMPLATE_DRIVER
+rsource "src/template/Kconfig"
+endif

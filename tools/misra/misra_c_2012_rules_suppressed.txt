@@ -1,0 +1,14 @@
+# Outlines the list of rules to be suppressed when verifying the MISRA C: 2012 Compliance.
+# Each Rule that is suppressed will have a justification for the reason behind the suppression
+
+# Level: Advisory. Justification: Advisory rule suppressed per Zephyr MISRA compliance
+misra-c2012-15.5:*
+
+# Level: Advisory. Justification: Advisory rule suppressed per Zephyr MISRA compliance
+misra-c2012-19.2:*
+
+# Level: Advisory. Justification: Advisory rule suppressed per Zephyr MISRA compliance
+misra-c2012-11.3:*
+
+# Level: Advisory. Justification: Advisory rule suppressed per Zephyr MISRA compliance
+misra-c2012-22.10:*

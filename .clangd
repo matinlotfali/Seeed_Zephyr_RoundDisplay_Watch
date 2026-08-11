@@ -1,0 +1,45 @@
+CompileFlags:
+  Remove:
+    # STM32-specific flags clang doesn't understand
+    - "--specs=*"
+    - "-mno-sched-prolog"
+    - "-mfp16-format=*"
+    # Common GCC flags clang ignores
+    - "-fno-reorder-functions"
+    - "-fno-defer-pop"
+    - "-fno-printf-return-value"
+    - "-mno-thumb-interwork"
+    - "-Wno-address-of-packed-member"
+    # Zephyr-specific flags
+    - "-fno-freestanding"
+    - "-fno-pic"
+    - "--param=*"
+    - "-mabi=*"
+  Add:
+    - "-Wno-unknown-warning-option"
+
+Diagnostics:
+  ClangTidy:
+    Add:
+      - clang-analyzer-*
+      - bugprone-*
+      - portability-*
+      - readability-*
+      - cert-*
+      - misc-*
+    Remove:
+      - readability-function-size # Doesn't have IgnoreMacros: true
+      - readability-math-missing-parentheses # Doesn't have IgnoreMacros: true
+      - bugprone-branch-clone # Doesn't have IgnoreMacros: true
+      - bugprone-easily-swappable-parameters # Many APIs have this
+      - misc-redundant-expression # Crashes on complex macro expansions (ex: LOG_* macros which use cbprintf_internal.h)
+    CheckOptions:
+      readability-identifier-length.IgnoredVariableNames: "^_.*$"
+      readability-function-cognitive-complexity.IgnoreMacros: true
+      bugprone-sizeof-expression.WarnOnSizeOfPointerToAggregate: false
+  UnusedIncludes: Strict
+
+InlayHints:
+  Enabled: Yes
+  ParameterNames: Yes
+  DeducedTypes: Yes
