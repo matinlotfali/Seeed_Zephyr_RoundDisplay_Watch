@@ -1,0 +1,45 @@
+
+manifest:
+  self:
+    west-commands: scripts/west-commands.yml
+
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+    - name: MistyWest
+      url-base: git@github.com:MistyWest
+
+  projects:
+  # Import Zephyr RTOS
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v4.3.0
+      path: zephyr
+      import:
+        path-prefix: external
+        # By using name-allowlist we can clone only the modules that are
+        # strictly needed by the application.
+        name-allowlist:
+          - mcuboot
+          - cmsis_6      # required by the ARM port
+          - hal_nordic # required by the custom_plank board (Nordic based)
+          - nrfxlib
+          - hal_stm32  # required by the nucleo_f302r8 board (STM32 based)
+
+  # Import Module Button Repo
+    - name: zephyr_module_button
+      remote: MistyWest
+      revision: v1.0.4
+      path: proj_name_1234/arch/src/button
+
+  # Import Module LED Repo
+    - name: zephyr_module_led
+      remote: MistyWest
+      revision: v1.0.3
+      path: proj_name_1234/arch/src/led
+
+  # Import Module Template Repo
+    - name: zephyr_module_template
+      remote: MistyWest
+      revision: v1.0.4
+      path: proj_name_1234/arch/src/template

@@ -1,0 +1,153 @@
+{
+	// See https://go.microsoft.com/fwlink/?LinkId=733558
+	// for the documentation about the tasks.json format
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build",
+			"type": "shell",
+			"group": {
+				"kind": "build",
+			},
+			"options": {
+				"cwd": "${workspaceFolder}/proj_name_1234"
+			},
+			"command": "python3",
+			"args": [
+				"${workspaceFolder}/scripts/build_and_flash.py",
+				"${input:board}",
+				"--pristine",
+				"${input:pristine}",
+				"--app",
+				"arch/",
+				"--flash",
+				"false",
+				"--config",
+				"${input:build_config}",
+				"--sysbuild",
+				"${input:sysbuild}"
+			],
+			"problemMatcher": [
+				"$gcc"
+			]
+		},
+		{
+			"label": "Build and Flash",
+			"type": "shell",
+			"group": {
+				"kind": "build",
+			},
+			"options": {
+				"cwd": "${workspaceFolder}/proj_name_1234"
+			},
+			"command": "python3",
+			"args": [
+				"${workspaceFolder}/scripts/build_and_flash.py",
+				"${input:board}",
+				"--pristine",
+				"${input:pristine}",
+				"--app",
+				"arch/",
+				"--config",
+				"${input:build_config}",
+				"--sysbuild",
+				"${input:sysbuild}"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "Run All Zephyr Unit Tests",
+			"type": "shell",
+			"group": {
+				"kind": "test",
+			},
+			"linux": {
+				"command": "west"
+			},
+			"options": {
+				"cwd": "${workspaceFolder}/proj_name_1234/arch/src"
+			},
+			"args": [
+				"twister",
+				"--clobber-output",
+				"-p",
+				"native_sim",
+				"--enable-lsan",
+				"--enable-asan",
+				"--enable-ubsan",
+				"-T",
+				"template",
+				"-T",
+				"button",
+				"-T",
+				"led"
+			],
+			"problemMatcher": [
+				"$gcc"
+			]
+		},
+		{
+			"label": "Run Configurable Zephyr Unit Tests",
+			"type": "shell",
+			"command": "python3",
+			"args": [
+				"${workspaceFolder}/scripts/run_twister.py"
+			],
+			"problemMatcher": [],
+			"group": {
+				"kind": "test",
+				"isDefault": false
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": false,
+				"panel": "shared",
+				"showReuseMessage": true,
+				"clear": true
+			}
+		}
+	],
+	"inputs": [
+		{
+			"id": "board",
+			"type": "pickString",
+			"default": "nucleo_h563zi",
+			"description": "See https://docs.zephyrproject.org/latest/boards/index.html",
+			"options": [
+				"nucleo_h563zi",
+				"native_sim"
+			]
+		},
+		{
+			"id": "pristine",
+			"type": "pickString",
+			"description": "Choose build mode pristine/incremental",
+			"default": "pristine",
+			"options": [
+				"pristine",
+				"incremental"
+			]
+		},
+		{
+			"id": "build_config",
+			"type": "pickString",
+			"description": "Build Debug/Release",
+			"default": "debug",
+			"options": [
+				"debug",
+				"release"
+			]
+		},
+		{
+			"id": "sysbuild",
+			"type": "pickString",
+			"description": "Application or MCUboot",
+			"default": "application",
+			"options": [
+				"application",
+				"mcuboot"
+			]
+		}
+	]
+}

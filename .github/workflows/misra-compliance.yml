@@ -1,0 +1,175 @@
+name: MISRA C:2012 Compliance Check
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+  push:
+    branches: [ main, develop ]
+
+jobs:
+  misra-check:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/mistywest/zephyr_project_template/zephyr-ci:amd64
+      options: --user root
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Start SSH agent and add private key
+      uses: webfactory/ssh-agent@v0.9.0
+      with:
+        ssh-private-key: |
+          ${{ secrets.ZEPHYR_MODULE_BUTTON_SSH_KEY }}
+          ${{ secrets.ZEPHYR_MODULE_TEMPLATE_SSH_KEY }}
+          ${{ secrets.ZEPHYR_MODULE_LED_SSH_KEY }}
+          ${{ secrets.ZEPHYR_PROJECT_CLAUDE_SSH_KEY }}
+
+    - name: Add GitHub to known hosts
+      run: |
+        mkdir -p /root/.ssh
+        chmod 700 /root/.ssh
+        ssh-keyscan github.com >> /root/.ssh/known_hosts
+        chmod 600 /root/.ssh/known_hosts
+      shell: bash
+
+    - name: Initialize West
+      run: |
+        ./scripts/west_setup.sh
+
+    - name: Install cppcheck (if not in container)
+      run: |
+        which cppcheck || apt-get update && apt-get install -y cppcheck
+        cppcheck --version
+
+    - name: Verify checkout
+      run: |
+        echo "Current branch: $(git branch --show-current || echo 'detached HEAD')"
+        echo "Current commit: $(git rev-parse HEAD)"
+        echo "Files in source folder:"
+        ls -la proj_name_1234/arch/src/ | head -20 || echo "Source folder not found!"
+
+    - name: Make script executable
+      run: chmod +x tools/misra/misra_c_2012_determine_compliance.sh
+
+    - name: Run MISRA compliance check
+      id: misra_check
+      run: |
+        # Run the compliance script
+        ./tools/misra/misra_c_2012_determine_compliance.sh
+
+        # Check if report was generated
+        if [ ! -f tools/misra/misra_c_2012_violation_report.md ]; then
+          echo "::error::Compliance report was not generated!"
+          exit 1
+        fi
+
+        # Extract violation counts - be more specific with the grep
+        ACTIVE_VIOLATIONS=$(grep "Total Active Violations:" tools/misra/misra_c_2012_violation_report.md | grep -oE '[0-9]+$' | head -1)
+        SUPPRESSED_VIOLATIONS=$(grep "Total Suppressed Violations:" tools/misra/misra_c_2012_violation_report.md | grep -oE '[0-9]+$' | head -1)
+
+        # Set default to 0 if empty
+        ACTIVE_VIOLATIONS=${ACTIVE_VIOLATIONS:-0}
+        SUPPRESSED_VIOLATIONS=${SUPPRESSED_VIOLATIONS:-0}
+
+        echo "active_violations=$ACTIVE_VIOLATIONS" >> $GITHUB_OUTPUT
+        echo "suppressed_violations=$SUPPRESSED_VIOLATIONS" >> $GITHUB_OUTPUT
+
+        echo "Active violations: $ACTIVE_VIOLATIONS"
+        echo "Suppressed violations: $SUPPRESSED_VIOLATIONS"
+
+        # Fail the step if there are active violations
+        if [ "$ACTIVE_VIOLATIONS" -gt 0 ]; then
+          echo "::error::Found $ACTIVE_VIOLATIONS active MISRA C:2012 violations. PR cannot be merged until violations are resolved or suppressed."
+          exit 1
+        else
+          echo "::notice::No active MISRA C:2012 violations found. Compliance check passed."
+        fi
+
+    - name: Upload MISRA report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: misra-compliance-report-${{ github.sha }}
+        path: tools/misra/misra_c_2012_violation_report.md
+        retention-days: 30
+
+    - name: Extract report summary
+      id: summary
+      if: always()
+      run: |
+        # Extract only the first 3 sections (header, active violations, suppressed violations)
+        # Stop before "Active Violation Details" section
+        SUMMARY=$(sed -n '1,/^MISRA C:2012 -- Active Violation Details$/p' tools/misra/misra_c_2012_violation_report.md | head -n -2)
+
+        # Use heredoc for multiline output
+        {
+          echo 'summary<<EOF'
+          echo "$SUMMARY"
+          echo 'EOF'
+        } >> $GITHUB_OUTPUT
+
+    - name: Comment PR with compliance report
+      uses: actions/github-script@v7
+      if: github.event_name == 'pull_request'
+      with:
+        script: |
+          const activeViolations = '${{ steps.misra_check.outputs.active_violations }}';
+          const suppressedViolations = '${{ steps.misra_check.outputs.suppressed_violations }}';
+          const summary = `${{ steps.summary.outputs.summary }}`;
+
+          const statusEmoji = activeViolations == '0' ? '✅' : '❌';
+          const statusText = activeViolations == '0' ? 'PASS' : 'FAIL - MERGE BLOCKED';
+
+          const body = `## ${statusEmoji} MISRA C:2012 Compliance Report - ${statusText}
+
+          **Summary:**
+          - 🔴 Active Violations: **${activeViolations}**
+          - 🟡 Suppressed Violations: **${suppressedViolations}**
+
+          <details>
+          <summary>📊 Click to view summary of non-compliance</summary>
+
+          \`\`\`
+          ${summary}
+          \`\`\`
+
+          </details>
+
+          📥 **Full report with violation details:** [Download from workflow artifacts](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
+
+          ${activeViolations > 0 ? '❌ **FAILURE:** This PR contains MISRA C:2012 violations and cannot be merged until they are resolved or properly suppressed.' : '✅ **SUCCESS:** No active violations detected. PR is ready for merge from MISRA compliance perspective.'}
+
+          ---
+          *Commit: ${{ github.sha }}*
+          `;
+
+          const { data: comments } = await github.rest.issues.listComments({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            issue_number: context.issue.number,
+          });
+
+          const botComment = comments.find(comment =>
+            comment.user.type === 'Bot' &&
+            comment.body.includes('MISRA C:2012 Compliance Report')
+          );
+
+          if (botComment) {
+            await github.rest.issues.updateComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: botComment.id,
+              body: body
+            });
+          } else {
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
+          }
